@@ -1,0 +1,10 @@
+
+# Fonts
+font-family ="JetBrainsMono Nerd Font Mono"
+font-family-bold ="JetBrainsMono NFM Bold"
+
+# Icon for the dock: https://github.com/ghostty-org/ghostty/tree/main/macos/Assets.xcassets/Alternate%20Icons
+macos-icon=paper
+
+theme="catppuccin-mocha.conf"
+keybind = shift+enter=text:\n
