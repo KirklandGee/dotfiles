@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// Claude Code PermissionRequest hook: shows the request on the Stream Deck and
+// prints the answer. With no answer it prints nothing, and the normal prompt in
+// the terminal, which stays usable throughout, decides.
+import { connect } from 'node:net'
+let text = ''
+for await (const chunk of process.stdin) text += chunk
+const input = JSON.parse(text)
+// A plan needs reading, so it stays in the terminal.
+if (input.tool_name === 'ExitPlanMode') process.exit()
+const c = connect(`${process.env.XDG_RUNTIME_DIR}/deck-permission.sock`)
+c.on('error', () => process.exit()) // the deck is not running
+c.write(JSON.stringify(input) + '\n')
+c.pipe(process.stdout)
