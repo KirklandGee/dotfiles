@@ -1,0 +1,12 @@
+#!/bin/bash
+# Read the text on stdin aloud with Piper (offline). Pauses Spotify meanwhile.
+# DECK_SPEED sets the speed; the voice is a file in ~/.local/share/piper.
+SP=(org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player)
+resume=
+[[ $(busctl --user get-property "${SP[@]}" PlaybackStatus 2>/dev/null) == *Playing* ]] && { resume=1; busctl --user call "${SP[@]}" Pause; }
+trap '[[ -n $resume ]] && busctl --user call "${SP[@]}" Play; pkill -P $$' EXIT
+trap exit TERM INT HUP
+"$HOME/.local/bin/piper" -m "${DECK_VOICE:-en_US-lessac-medium}" --data-dir "$HOME/.local/share/piper" --sentence-silence 0.25 --output-raw 2>/dev/null |
+  mpv --no-config --no-video --really-quiet --speed="${DECK_SPEED:-2}" --cache=yes ${DECK_AO:+--ao="$DECK_AO"} \
+    --demuxer=rawaudio --demuxer-rawaudio-rate=22050 --demuxer-rawaudio-channels=1 --demuxer-rawaudio-format=s16le - &
+wait $!

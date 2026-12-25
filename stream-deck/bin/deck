@@ -1,0 +1,106 @@
+#!/bin/bash
+# Actions for the Stream Deck buttons (OpenDeck runs `deck <action>`).
+# OpenDeck waits for a command's output to close, so everything is detached.
+export PATH="$HOME/.local/bin:/usr/share/omarchy/bin:$PATH"
+
+run() { setsid -f "$@" >/dev/null 2>&1 </dev/null; }
+
+# Play a Spotify album: starts Spotify if needed. If that album is already
+# loaded, pressing again pauses or resumes it.
+SP=(org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player)
+sp_get() { busctl --user get-property "${SP[@]}" "$1" 2>/dev/null; }
+play_album() { # <album id> <album title as Spotify reports it>
+  if [[ $(sp_get Metadata) == *"\"$2"* ]]; then
+    busctl --user call "${SP[@]}" PlayPause
+    return
+  fi
+  sp_get PlaybackStatus >/dev/null || run uwsm-app -- /usr/bin/spotify
+  for _ in {1..40}; do
+    if sp_get PlaybackStatus >/dev/null; then
+      busctl --user set-property "${SP[@]}" Shuffle b false # the liked key turns it on
+      busctl --user call "${SP[@]}" OpenUri s "spotify:album:$1"
+      sleep 2
+      [[ $(sp_get Metadata) == *"\"$2"* && $(sp_get PlaybackStatus) == *Playing* ]] && return
+    fi
+    sleep 1
+  done
+  notify-send "Stream Deck" "Spotify didn't start the album. Is it signed in?"
+}
+
+# Play a random song from Liked Songs: starts Spotify if needed. Each press
+# skips to another one. Shuffle only sticks once something is playing.
+play_liked() {
+  sp_get PlaybackStatus >/dev/null || run uwsm-app -- /usr/bin/spotify
+  for _ in {1..20}; do
+    if sp_get PlaybackStatus >/dev/null; then
+      busctl --user call "${SP[@]}" OpenUri s "spotify:user:kirklandgee:collection"
+      sleep 1.5
+      if [[ $(sp_get PlaybackStatus) == *Playing* ]]; then
+        busctl --user set-property "${SP[@]}" Shuffle b true
+        sleep 0.7
+        busctl --user call "${SP[@]}" Next
+        return
+      fi
+    fi
+    sleep 1
+  done
+  notify-send "Stream Deck" "Spotify didn't start Liked Songs. Is it signed in?"
+}
+
+CACHE="$HOME/.cache/deck"; mkdir -p -m 700 "$CACHE"
+ask() { cd "$HOME/Work" && run omarchy-agent-prompt "$1"; }
+
+case "${1:-}" in
+  dictate)    run voxtype record toggle ;;
+  meeting)    run minutes toggle ;;
+  mic)        run omarchy-audio-input-mute ;;
+  calendar)   run omarchy-launch-or-focus rencal "env WEBKIT_DISABLE_DMABUF_RENDERER=1 uwsm-app -- rencal" ;;
+  dnd)        run omarchy-toggle-notification-silencing ;;
+  agent)      cd "$HOME/Work" && run omarchy-agent --pick ;;
+  duet)       run omarchy-launch-or-focus-webapp "Claude Duet" "https://claude.ai/duet" ;;
+  slack)      run omarchy-launch-or-focus-webapp Slack "https://app.slack.com/client" ;;
+  terminal)   run omarchy-launch-terminal --dir="$HOME/Work" ;;
+  screenshot) run omarchy-capture-screenshot ;;
+  text)       run omarchy-capture-text ;;
+  download)   run downloads-copy-latest ;;
+  awake)      run omarchy-toggle-idle ;;
+  lock)       run omarchy-system-lock ;;
+  spotify)    run omarchy-launch-spotify ;;
+  liked)      run "$0" _liked ;;
+  _liked)     play_liked ;;
+  endstep)    run omarchy-launch-or-focus-webapp "chrome-endstep" "https://endstep.cc/" ;;
+  bluey)      run "$0" _album 4ke6cauk7sHuydZCrkgD7s "Bluey the Album" ;;
+  _album)     play_album "$2" "$3" ;;
+  # Skills in ~/.claude/skills, run from ~/Work
+  brief)      ask /morning-brief ;;
+  analytics)  ask /analytics-roundup ;;
+  wrapup)     ask /wrap-up ;;
+  reply)
+    wl-paste --no-newline --type text > "$CACHE/message.txt" 2>/dev/null
+    if [[ ! -s $CACHE/message.txt ]]; then
+      notify-send "Draft a reply" "Copy the message first, then press again"; exit 1
+    fi
+    ask /draft-reply ;;
+  look)       run "$0" _look ;;
+  _look)
+    area=$(slurp) || exit 0
+    grim -g "$area" "$CACHE/screen.png" && ask /screen-question ;;
+  youtube)
+    url=$(wl-paste --no-newline --type text 2>/dev/null | head -c 500)
+    if [[ $url =~ ^https://((www|m|music)\.)?(youtube\.com|youtu\.be)/[^[:space:]]+$ ]]; then
+      notify-send "YouTube" "Opening the copied video"
+      run uwsm-app -- mpv --wayland-app-id=deck-video --force-window=immediate \
+        "--ytdl-format=bv*[height<=1080]+ba/b" -- "$url"
+    else
+      run omarchy-launch-or-focus-webapp YouTube "https://www.youtube.com/"
+    fi ;;
+  project)    # deck project <folder under ~/Work>
+    cd "$HOME/Work/${2:?folder name}" || { notify-send "Stream Deck" "No folder ~/Work/$2"; exit 1; }
+    run omarchy-agent --pick ;;
+  fix)        # deck fix <folder> <pr|branch> <owner/repo> <number|branch name>
+    [[ $2 =~ ^[A-Za-z0-9._-]+$ && $4 =~ ^[A-Za-z0-9._/-]+$ && $5 =~ ^[A-Za-z0-9._/-]+$ ]] || exit 1
+    cd "$HOME/Work/$2" || exit 1
+    [[ $3 == pr ]] && what="pull request #$5" || what="the latest commit on $5"
+    run omarchy-agent-prompt "A build or deploy failed on $what in $4. Use gh to find the failed checks and read their logs (gh pr checks, gh run view --log-failed). Tell me in plain words what broke and why, then propose a fix. Do not push, merge or deploy anything until I say so." ;;
+  *) echo "Unknown action: ${1:-}" >&2; exit 1 ;;
+esac

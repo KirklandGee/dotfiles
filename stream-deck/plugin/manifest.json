@@ -1,0 +1,304 @@
+{
+  "Name": "Live keys",
+  "Author": "kgee",
+  "Version": "1.4.0",
+  "Description": "Keys that show live desktop state",
+  "Icon": "icons/plugin",
+  "Category": "Live keys",
+  "CodePath": "plugin.mjs",
+  "OS": [
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Dictate",
+      "UUID": "com.kgee.live.dictate",
+      "Icon": "icons/plugin",
+      "Tooltip": "Dictate; red while listening",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Mic",
+      "UUID": "com.kgee.live.mic",
+      "Icon": "icons/plugin",
+      "Tooltip": "Mute or unmute the mic",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Next meeting",
+      "UUID": "com.kgee.live.meeting",
+      "Icon": "icons/plugin",
+      "Tooltip": "Press to join, hold to start or stop recording",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Agents",
+      "UUID": "com.kgee.live.agents",
+      "Icon": "icons/plugin",
+      "Tooltip": "Press to open the Agents page, hold for a new agent",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Agent slot",
+      "UUID": "com.kgee.live.slot",
+      "Icon": "icons/plugin",
+      "Tooltip": "One open agent: tap to read its latest message, hold to talk to it",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Next up",
+      "UUID": "com.kgee.live.next",
+      "Icon": "icons/plugin",
+      "Tooltip": "The agent that needs you most: tap to read its message, hold to open it",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Request text",
+      "UUID": "com.kgee.live.tile",
+      "Icon": "icons/plugin",
+      "Tooltip": "Part of what an agent wants to run",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Request agent",
+      "UUID": "com.kgee.live.who",
+      "Icon": "icons/plugin",
+      "Tooltip": "Open the agent that is asking",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Allow",
+      "UUID": "com.kgee.live.allow",
+      "Icon": "icons/plugin",
+      "Tooltip": "Allow this once",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Deny",
+      "UUID": "com.kgee.live.deny",
+      "Icon": "icons/plugin",
+      "Tooltip": "Deny this",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "GitHub",
+      "UUID": "com.kgee.live.github",
+      "Icon": "icons/plugin",
+      "Tooltip": "Failed builds and reviews",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "GitHub item",
+      "UUID": "com.kgee.live.ghslot",
+      "Icon": "icons/plugin",
+      "Tooltip": "Tap a failure to have an agent look into it, hold to open it",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Message text",
+      "UUID": "com.kgee.live.msgtile",
+      "Icon": "icons/plugin",
+      "Tooltip": "Part of the latest message; tap for the next page",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Message agent",
+      "UUID": "com.kgee.live.msgwho",
+      "Icon": "icons/plugin",
+      "Tooltip": "Open this agent",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Read aloud",
+      "UUID": "com.kgee.live.read",
+      "Icon": "icons/plugin",
+      "Tooltip": "Read the message aloud, or stop",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Talk to agent",
+      "UUID": "com.kgee.live.msgtalk",
+      "Icon": "icons/plugin",
+      "Tooltip": "Hold to talk to this agent",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Question text",
+      "UUID": "com.kgee.live.qtile",
+      "Icon": "icons/plugin",
+      "Tooltip": "Part of the question",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Question agent",
+      "UUID": "com.kgee.live.qwho",
+      "Icon": "icons/plugin",
+      "Tooltip": "Open the agent that is asking",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Answer",
+      "UUID": "com.kgee.live.qopt",
+      "Icon": "icons/plugin",
+      "Tooltip": "Pick this answer",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Read question",
+      "UUID": "com.kgee.live.qread",
+      "Icon": "icons/plugin",
+      "Tooltip": "Read the question aloud, or stop",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Previous question",
+      "UUID": "com.kgee.live.qprev",
+      "Icon": "icons/plugin",
+      "Tooltip": "Go back one question",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Other answer",
+      "UUID": "com.kgee.live.qtalk",
+      "Icon": "icons/plugin",
+      "Tooltip": "Hold to say your own answer",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Send answers",
+      "UUID": "com.kgee.live.qnext",
+      "Icon": "icons/plugin",
+      "Tooltip": "Send the picked answers",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Claude usage",
+      "UUID": "com.kgee.live.usage",
+      "Icon": "icons/plugin",
+      "Tooltip": "Limits used; tap for details, hold to refresh",
+      "States": [
+        {
+          "Image": "actionDefaultImage",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}
