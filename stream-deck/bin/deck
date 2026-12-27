@@ -52,7 +52,10 @@ ask() { cd "$HOME/Work" && run omarchy-agent-prompt "$1"; }
 
 case "${1:-}" in
   dictate)    run voxtype record toggle ;;
-  meeting)    run minutes toggle ;;
+  meeting)    run "$0" _meeting ;;
+  _meeting)   # start or stop recording a meeting
+    if voxtype meeting status --json | jq -e .active >/dev/null; then voxtype meeting stop; else voxtype meeting start; fi ||
+      notify-send "Stream Deck" "Voxtype couldn't start or stop the recording" ;;
   mic)        run omarchy-audio-input-mute ;;
   calendar)   run omarchy-launch-or-focus rencal "env WEBKIT_DISABLE_DMABUF_RENDERER=1 uwsm-app -- rencal" ;;
   dnd)        run omarchy-toggle-notification-silencing ;;

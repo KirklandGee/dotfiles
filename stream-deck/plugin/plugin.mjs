@@ -2,8 +2,8 @@ import { execFile, spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { homedir } from 'node:os'
 import { readdir, readFile, open, rm, chmod } from 'node:fs/promises'
-import { createServer } from 'node:net'
-import { C, svg, nextMeeting, meetingKey, agentsKey, slotKey, joinAgents, agentState, mostUrgent, nextKey, describe, tiles, tileKey, whoKey, allowKey, denyKey, repoOf, githubQuery, githubItems, githubKey, ghslotKey, messagePages, spokenText, msgtileKey, msgwhoKey, readKey, msgtalkKey, setNames, askable, answersInput, qtileKey, qwhoKey, qoptKey, qprevKey, qtalkKey, qnextKey, questionSpeech, usageOf, usageKey } from './state.mjs'
+import { connect, createServer } from 'node:net'
+import { C, svg, nextMeeting, meetingKey, meetingEvent, agentsKey, slotKey, joinAgents, agentState, mostUrgent, nextKey, describe, tiles, tileKey, whoKey, allowKey, denyKey, repoOf, githubQuery, githubItems, githubKey, ghslotKey, messagePages, spokenText, msgtileKey, msgwhoKey, readKey, msgtalkKey, setNames, askable, answersInput, qtileKey, qwhoKey, qoptKey, qprevKey, qtalkKey, qnextKey, questionSpeech, usageOf, usageKey } from './state.mjs'
 
 const HOLD_MS = 600, TALK_MS = 350
 const runtime = process.env.XDG_RUNTIME_DIR
@@ -74,7 +74,7 @@ const press = {
   dictate: () => start(deck, ['dictate']),
   mic: () => start(deck, ['mic']),
   meeting: held => {
-    if (held) return start('minutes', ['toggle'])
+    if (held) return start(deck, ['meeting'])
     if (live.next?.link) return start('xdg-open', [live.next.link])
     start(deck, ['calendar'])
   },
@@ -321,7 +321,17 @@ for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => process.exi
 
 const json = (line, f) => { try { f(JSON.parse(line)) } catch {} }
 follow('voxtype', ['status', '--follow', '--format', 'json'], l => json(l, s => { live.dictate = s.alt ?? s.class ?? 'idle'; refresh() }))
-follow('minutes', ['watch'], l => json(l, s => { live.recording = s.recording; refresh() }))
+// Voxtype reports its meetings on a socket: a hello with the current status, then changes and sound levels.
+function meetings() {
+  const c = connect(`${runtime}/voxtype/meeting.sock`)
+  createInterface({ input: c }).on('error', () => {}).on('line', l => json(l, e => {
+    const was = live.recording
+    live.recording = meetingEvent(was, e)
+    if (!was !== !live.recording || was?.paused !== live.recording?.paused) refresh()
+  }))
+  c.on('error', () => {}).on('close', () => { live.recording = null; refresh(); setTimeout(meetings, 5000) })
+}
+meetings()
 
 let micTimer
 const mic = async () => { live.muted = /MUTED/.test(await run('wpctl', ['get-volume', '@DEFAULT_AUDIO_SOURCE@']) ?? ''); refresh() }

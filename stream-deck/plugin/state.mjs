@@ -26,8 +26,16 @@ export function joinLink(e) {
 export const short = s => { const w = s.replace(/[^\p{L}\p{N} &-]/gu, ' ').trim(); return w.length <= 10 ? w : (w.split(/\s+/)[0] || 'Meeting').slice(0, 10) }
 export function until(ms) { const m = Math.ceil(ms / 60e3); return m <= 0 ? 'now' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` }
 
+// What is being recorded after one of Voxtype's meeting events. Sound levels carry the time recorded so far.
+export function meetingEvent(recording, e, now = Date.now()) {
+  if (e.event === 'levels') return recording && Number.isFinite(e.t_ms) ? { ...recording, started: now - e.t_ms } : recording
+  if (e.event !== 'hello' && e.event !== 'status') return recording
+  if (e.status !== 'recording' && e.status !== 'paused') return null
+  return { started: recording?.started ?? now, paused: e.status === 'paused' }
+}
 export function meetingKey(recording, next, now = Date.now()) {
-  if (recording) return svg({ big: `${Math.max(0, Math.floor((now - Date.parse(recording.started)) / 60e3))}m`, label: 'REC', color: '#ffffff', bg: '#c53b53', text: '#ffffff' })
+  if (recording?.paused) return svg({ glyph: 0xf03e4, label: 'Paused', color: C.yellow })
+  if (recording) return svg({ big: `${Math.max(0, Math.floor((now - recording.started) / 60e3))}m`, label: 'REC', color: '#ffffff', bg: '#c53b53', text: '#ffffff' })
   if (!next) return svg({ glyph: 0xf00ed, label: 'No calls', color: C.dim })
   const soon = next.start - now <= 5 * 60e3
   return svg({ big: until(next.start - now), label: short(next.title), color: soon ? C.bg : C.yellow, bg: soon ? C.yellow : C.bg, text: soon ? C.bg : C.text })

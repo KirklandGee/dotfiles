@@ -22,7 +22,7 @@ Live keys for a 15-key Stream Deck on Linux, with [OpenDeck](https://github.com/
    ```
 5. Optional: `names.json` in the plugin folder maps project folders to short names, `{ "my-app": "My App" }`.
 
-Next meeting uses `caldir`, and recording uses [minutes](https://github.com/KirklandGee/minutes). Keys whose tool is missing just stay idle.
+Next meeting uses `caldir`, and recording uses [Voxtype](https://voxtype.io) meeting mode. Keys whose tool is missing just stay idle.
 
 ## Notes
 

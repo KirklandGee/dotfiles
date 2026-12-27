@@ -57,3 +57,17 @@ test('usage', () => {
   assert.equal(usageOf(rec(0.8, -1), now).five.used, 0); assert.equal(usageOf(null), null); assert.equal(usageOf({ limits: [] }), null)
   assert.match(usageKey(usageOf(rec(0.8, 3), now), now), /full in 30m/); assert.match(usageKey(usageOf(rec(1, 3), now), now), /back in 3h/)
 })
+
+test('meeting key follows Voxtype', async () => {
+  const { meetingEvent, meetingKey } = await import('./state.mjs')
+  const now = 1e12
+  assert.equal(meetingEvent(null, { event: 'hello', status: 'idle' }, now), null)
+  let r = meetingEvent(null, { event: 'status', status: 'recording' }, now)
+  r = meetingEvent(r, { event: 'levels', t_ms: 5 * 60e3 }, now)
+  assert.match(meetingKey(r, null, now), />5m</)
+  r = meetingEvent(r, { event: 'status', status: 'paused' }, now)
+  assert.match(meetingKey(r, null, now), /Paused/)
+  assert.equal(meetingEvent(r, { event: 'segment' }, now), r)
+  assert.equal(meetingEvent(r, { event: 'status', status: 'idle' }, now), null)
+  assert.equal(meetingEvent(null, { event: 'levels', t_ms: 100 }, now), null)
+})
