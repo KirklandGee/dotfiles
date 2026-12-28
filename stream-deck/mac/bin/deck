@@ -1,0 +1,80 @@
+#!/bin/bash
+# Actions for the Stream Deck keys on macOS. The Linux version is ../../bin/deck.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
+WORK="$HOME/repos"
+REX="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+CACHE="$HOME/.cache/deck"; mkdir -p -m 700 "$CACHE"
+
+notify() { osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a)' -e 'end run' -- "$1" "$2" >/dev/null 2>&1; }
+
+# Bring a pane (block:...) or an app (app:Name) to the front.
+focus() {
+  case "$1" in
+    block:*)
+      "$REX" focus -s "$1" "$1" >/dev/null 2>&1
+      # Changing session needs Remote Control (Rex Settings, General).
+      session=$("$REX" session inspect "$1" --json 2>/dev/null | jq -r '.session_id // .session.session_id // empty')
+      [[ -n $session ]] && "$REX" do session.select session_id="$session" >/dev/null 2>&1
+      open -a Rex ;;
+    app:?*) open -a "${1#app:}" ;;
+  esac
+}
+
+# Open Claude in a new Rex tab: agent <folder> [prompt]
+agent() {
+  local dir=$1 session block; shift
+  session=$("$REX" ls --json | jq -r '.sessions[0].session_id // empty')
+  [[ -n $session ]] || session=$("$REX" new Agents -c "$dir" --json | jq -r '.session_id // empty')
+  block=$("$REX" run -s "$session" -c "$dir" --interactive --json -- claude "$@" | jq -r '.block_ids[0] // empty')
+  if [[ -n $block ]]; then focus "$block"; else notify "Stream Deck" "Rex didn't open a new agent"; exit 1; fi
+}
+
+case "${1:-}" in
+  notify)     notify "$2" "$3" ;;
+  focus)      focus "$2" ;;
+  dictate)    open -g "superwhisper://record" ;;
+  mic)        # mute by setting the input level to 0, and put it back after
+    now=$(osascript -e 'input volume of (get volume settings)')
+    if [[ $now == 0 ]]; then
+      was=$(cat "$CACHE/mic" 2>/dev/null); [[ $was =~ ^[0-9]+$ ]] || was=75
+      osascript -e "set volume input volume $was"
+    elif [[ $now =~ ^[0-9]+$ ]]; then
+      echo "$now" >"$CACHE/mic"; osascript -e 'set volume input volume 0'
+    else notify "Stream Deck" "This microphone's level can't be changed from the Mac"; fi ;;
+  calendar)   open -a "Notion Calendar" ;;
+  agent)      agent "$WORK" ;;
+  brief)      agent "$WORK" /desk-skills:daily-brief ;;
+  wrapup)     agent "$WORK" /desk-skills:weekly-review ;;
+  slack)      open -a Slack ;;
+  linear)     open -a Linear ;;
+  screenshot) screencapture -ic ;; # an area, to the clipboard
+  text)       open -g "trex://capture" ;; # copy the text in an area
+  reply)
+    pbpaste -Prefer txt >"$CACHE/message.txt"
+    [[ -s $CACHE/message.txt ]] || { notify "Draft a reply" "Copy the message first, then press again"; exit 1; }
+    agent "$WORK" /draft-reply ;;
+  look)
+    rm -f "$CACHE/screen.png"
+    screencapture -i "$CACHE/screen.png"
+    [[ -s $CACHE/screen.png ]] && agent "$WORK" /screen-question ;;
+  youtube)    # the copied video, or the home page
+    url=$(pbpaste -Prefer txt | head -c 500)
+    [[ $url =~ ^https://((www|m|music)\.)?(youtube\.com|youtu\.be)/[^[:space:]]+$ ]] || url=https://www.youtube.com/
+    open "$url" ;;
+  endstep)    open "https://endstep.cc/" ;;
+  liked)      # a random liked song; press again for another
+    osascript -e 'tell application "Spotify"' -e 'play track "spotify:user:kirklandgee:collection"' -e 'delay 1.5' \
+      -e 'set shuffling to true' -e 'delay 0.7' -e 'next track' -e 'end tell' >/dev/null 2>&1 ||
+      notify "Stream Deck" "Spotify didn't start Liked Songs" ;;
+  bluey)      # play the album, or pause and resume it
+    osascript -e 'tell application "Spotify"' -e 'try' -e 'if album of current track starts with "Bluey the Album" then' -e 'playpause' -e 'return' -e 'end if' -e 'end try' \
+      -e 'set shuffling to false' -e 'play track "spotify:album:4ke6cauk7sHuydZCrkgD7s"' -e 'end tell' >/dev/null 2>&1 ||
+      notify "Stream Deck" "Spotify didn't start the album" ;;
+  transcribe) # deck transcribe <wav>: offline, with superwhisper's model
+    whisper-cli -m "${DECK_MODEL:-$HOME/Library/Application Support/superwhisper/ggml-small.en.bin}" -f "$2" -nt -np 2>/dev/null ;;
+  fix)        # deck fix <folder> <pr|branch> <owner/repo> <number|branch name>
+    [[ $2 =~ ^[A-Za-z0-9._-]+$ && $4 =~ ^[A-Za-z0-9._/-]+$ && $5 =~ ^[A-Za-z0-9._/-]+$ && -d $WORK/$2 ]] || exit 1
+    [[ $3 == pr ]] && what="pull request #$5" || what="the latest commit on $5"
+    agent "$WORK/$2" "A build or deploy failed on $what in $4. Use gh to find the failed checks and read their logs (gh pr checks, gh run view --log-failed). Tell me in plain words what broke and why, then propose a fix. Do not push, merge or deploy anything until I say so." ;;
+  *) echo "Unknown action: ${1:-}" >&2; exit 1 ;;
+esac

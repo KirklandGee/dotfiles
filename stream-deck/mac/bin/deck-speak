@@ -1,0 +1,10 @@
+#!/bin/bash
+# Read the text on stdin aloud with the Mac's voice. Pauses Spotify meanwhile.
+# DECK_RATE sets the words per minute, DECK_VOICE the voice.
+spotify() { osascript -e 'if application "Spotify" is running then' -e "tell application \"Spotify\" to $1" -e 'end if' 2>/dev/null; }
+resume=
+[[ $(spotify 'return player state as string') == playing ]] && { resume=1; spotify pause; }
+trap 'pkill -P $$ -x say; [[ -n $resume ]] && spotify play' EXIT
+trap exit TERM INT HUP
+say -r "${DECK_RATE:-340}" ${DECK_VOICE:+-v "$DECK_VOICE"} -f - <&0 &
+wait $!

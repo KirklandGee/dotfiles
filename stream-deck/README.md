@@ -1,6 +1,6 @@
 # Stream Deck
 
-Live keys for a 15-key Stream Deck on Linux, with [OpenDeck](https://github.com/nekename/OpenDeck), Omarchy and Claude Code.
+Live keys for a 15-key Stream Deck. This page covers Linux, with [OpenDeck](https://github.com/nekename/OpenDeck), Omarchy and Claude Code.
 
 - **Agents:** every open agent, and why it is waiting. Tap to read its latest message, hold to talk to it.
 - **Approve or deny:** a permission request is spelled out across the keys. If it does not fit in full there is no Allow key.
@@ -23,6 +23,10 @@ Live keys for a 15-key Stream Deck on Linux, with [OpenDeck](https://github.com/
 5. Optional: `names.json` in the plugin folder maps project folders to short names, `{ "my-app": "My App" }`.
 
 Next meeting uses `caldir`, and recording uses [Voxtype](https://voxtype.io) meeting mode. Keys whose tool is missing just stay idle.
+
+## Mac
+
+The Mac has its own setup, with its own layout: see [mac/](mac/README.md).
 
 ## Notes
 

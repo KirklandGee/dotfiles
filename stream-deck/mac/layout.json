@@ -1,0 +1,37 @@
+{
+  "Default": [
+    "dictate", "mic", "meeting", "run slack", "run linear",
+    "go Ask", "agents", "next", "github", "run screenshot",
+    "run youtube", "run liked", "run bluey", "run endstep", "run text"
+  ],
+  "Agents": [
+    "go Default", "slot 0", "slot 1", "slot 2", "slot 3",
+    "slot 4", "slot 5", "slot 6", "slot 7", "slot 8",
+    "slot 9", "slot 10", "slot 11", "slot 12", "run agent"
+  ],
+  "Approve": [
+    "go Default", "tile 0", "tile 1", "tile 2", "tile 3",
+    "who", "tile 4", "tile 5", "tile 6", "tile 7",
+    "deny", "tile 8", "tile 9", "tile 10", "allow"
+  ],
+  "Ask": [
+    "go Default", "", "", "", "",
+    "run brief", "", "run wrapup", "run look", "run reply",
+    "", "", "", "", ""
+  ],
+  "GitHub": [
+    "go Default", "ghslot 0", "ghslot 1", "ghslot 2", "ghslot 3",
+    "ghslot 4", "ghslot 5", "ghslot 6", "ghslot 7", "ghslot 8",
+    "ghslot 9", "ghslot 10", "ghslot 11", "ghslot 12", "ghslot 13"
+  ],
+  "Message": [
+    "go Agents", "msgtile 0", "msgtile 1", "msgtile 2", "msgtile 3",
+    "msgwho", "msgtile 4", "msgtile 5", "msgtile 6", "msgtile 7",
+    "read", "msgtile 8", "msgtile 9", "msgtile 10", "msgtalk"
+  ],
+  "Question": [
+    "go Default", "qtile 0", "qtile 1", "qtile 2", "qtile 3",
+    "qwho", "qopt 0", "qopt 1", "qopt 2", "qopt 3",
+    "qread", "qprev", "", "qtalk", "qnext"
+  ]
+}

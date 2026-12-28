@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.kgee.live",
+  "Name": "Live keys",
+  "Author": "kgee",
+  "Version": "1.0.0.0",
+  "Description": "Keys that show live desktop state",
+  "Icon": "icons/plugin",
+  "Category": "Live keys",
+  "CategoryIcon": "icons/category",
+  "CodePath": "plugin.mjs",
+  "SDKVersion": 3,
+  "Nodejs": { "Version": "24" },
+  "Software": { "MinimumVersion": "7.1" },
+  "OS": [{ "Platform": "mac", "MinimumVersion": "13" }],
+  "Profiles": [{ "Name": "Live keys", "DeviceType": 0, "Readonly": false }],
+  "Actions": [{ "Name": "Live key", "UUID": "com.kgee.live.key", "Icon": "icons/key", "Tooltip": "Shows whatever the current page puts here", "UserTitleEnabled": false, "SupportedInMultiActions": false, "Controllers": ["Keypad"], "States": [{ "Image": "icons/state" }] }]
+}
